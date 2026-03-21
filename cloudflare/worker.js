@@ -25,6 +25,10 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const headers = buildCorsHeaders(origin, env.ALLOWED_ORIGIN);
 
+    if (env.ALLOWED_ORIGIN && origin !== env.ALLOWED_ORIGIN) {
+      return jsonResponse({ error: "Origin not allowed" }, 403, headers);
+    }
+
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
     }
