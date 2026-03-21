@@ -1,0 +1,6 @@
+name = "trustlens-groq-proxy"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-03-21"
+
+[vars]
+ALLOWED_ORIGIN = "https://rohan5commit.github.io"

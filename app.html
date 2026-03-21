@@ -43,7 +43,7 @@
           </p>
         </div>
         <button class="button button-secondary" id="toggle-settings" type="button">
-          Cloud AI Settings
+          Cloud Setup
         </button>
       </section>
 
@@ -241,17 +241,30 @@
           <button class="text-button" id="close-settings" type="button">Close</button>
         </div>
         <p class="settings-copy">
-          The demo works without any API key. If you want richer summaries,
-          paste a temporary Groq key below. In production, move this into a
-          serverless function.
+          The demo works without any cloud setup. For production-safe AI explanations,
+          use a secure Cloudflare Worker proxy. Only use a raw Groq key in the browser
+          as a temporary fallback while testing.
         </p>
-        <label class="field-label" for="api-key-input">Groq API key</label>
+        <label class="field-label" for="proxy-url-input">Secure proxy URL</label>
+        <input
+          id="proxy-url-input"
+          class="field-control"
+          type="url"
+          placeholder="https://trustlens-groq-proxy.YOUR-SUBDOMAIN.workers.dev"
+        />
+        <p class="field-note">
+          Preferred for public demos. The worker keeps your real Groq key off the frontend.
+        </p>
+        <label class="field-label" for="api-key-input">Groq API key (optional fallback)</label>
         <input
           id="api-key-input"
           class="field-control"
           type="password"
           placeholder="gsk_..."
         />
+        <p class="field-note">
+          Leave this blank in production. Use it only for temporary browser-side testing.
+        </p>
         <label class="field-label" for="model-input">Model</label>
         <input
           id="model-input"
@@ -261,10 +274,10 @@
         />
         <div class="action-row">
           <button class="button button-primary" id="save-settings" type="button">
-            Save Settings
+            Save Setup
           </button>
           <button class="button button-secondary" id="reset-settings" type="button">
-            Reset
+            Reset Setup
           </button>
         </div>
       </div>

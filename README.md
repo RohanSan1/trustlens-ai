@@ -64,7 +64,7 @@ The prototype is realistic for a solo student:
 - Static site hosted on GitHub Pages
 - Browser OCR using Tesseract.js
 - Explainable local risk engine in vanilla JavaScript
-- Optional free-tier Groq API enhancement for richer AI summaries
+- Optional free-tier Groq API enhancement through a secure Cloudflare Worker proxy
 
 ### 4. Presentation Quality
 
@@ -135,13 +135,16 @@ Users can upload a screenshot of a suspicious conversation or message. TrustLens
 
 ### Optional Cloud AI Layer
 
-The app includes a blank Groq configuration placeholder in `assets/js/config.js`. If a temporary API key is added before the demo, TrustLens can generate richer AI explanations on top of the local heuristics.
+The app now supports a secure Cloudflare Worker proxy for Groq. That keeps the real `GROQ_API_KEY` off the frontend while still letting the GitHub Pages app request richer AI explanations.
 
-The placeholder is intentionally blank:
+The frontend keeps both placeholders blank by default:
 
 ```js
-apiKey: "", // Fill this in before demo if you want live cloud-generated explanations.
+proxyUrl: "", // Fill this in with your deployed Cloudflare Worker URL for secure cloud AI.
+apiKey: "", // Optional browser fallback for temporary testing only. Do not ship a real key in the frontend.
 ```
+
+The included worker lives in `cloudflare/worker.js`, and the repo includes `wrangler.toml` plus a GitHub Actions deploy workflow for free-tier deployment.
 
 ## What Makes This Different From ChatGPT
 
@@ -163,12 +166,24 @@ The product feels narrower than ChatGPT, and that is the point. It is opinionate
 - Frontend: HTML, CSS, vanilla JavaScript
 - Hosting: GitHub Pages
 - OCR: Tesseract.js
+- Secure AI proxy: Cloudflare Workers
 - Optional AI API: Groq free tier
 - Version control: GitHub
 
 ## Cloud-Only Build Philosophy
 
-This project is designed to be demoed entirely from a public URL. No local server is required for presentation. The product can be opened directly from GitHub Pages, and the optional API key can be entered in the app's settings drawer right before the demo.
+This project is designed to be demoed entirely from a public URL. No local server is required for presentation. The product can be opened directly from GitHub Pages, and the secure cloud path is handled by the included Cloudflare Worker proxy so the real Groq key never has to live in frontend code.
+
+## Secure Proxy Setup
+
+The repo now includes a production-safe cloud path.
+
+1. Add GitHub repository secrets named `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `GROQ_API_KEY`.
+2. Let the included workflow deploy the worker from `cloudflare/worker.js`.
+3. Paste the resulting Worker URL into the app's **Cloud Setup** drawer or set `proxyUrl` in `assets/js/config.js`.
+4. Leave the browser-side API key blank for the public demo.
+
+A quick setup guide lives in `cloudflare/README.md`.
 
 ## Repository Structure
 
@@ -178,6 +193,12 @@ trustlens-ai/
 ├── app.html
 ├── README.md
 ├── PITCH_SCRIPT.md
+├── wrangler.toml
+├── cloudflare/
+│   ├── README.md
+│   └── worker.js
+├── .github/workflows/
+│   └── deploy-cloudflare-proxy.yml
 └── assets/
     ├── css/styles.css
     ├── icons/
@@ -239,7 +260,7 @@ That makes it:
 - Add browser extension support
 - Add report/export sharing
 - Add platform-specific scam pattern packs
-- Move the AI key into a serverless backend for production security
+- Add shareable school safety dashboards
 
 ## Built For
 

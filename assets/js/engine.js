@@ -363,6 +363,40 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
   };
 }
 
+function parseCloudPayload(payload) {
+  if (!payload) {
+    return null;
+  }
+
+  return typeof payload.result === "object" ? payload.result : payload;
+}
+
+export async function enrichWithCloudProxy({ proxyUrl, model, content, heuristics }) {
+  if (!proxyUrl) {
+    return null;
+  }
+
+  const normalizedUrl = proxyUrl.replace(//+$/, "");
+  const response = await fetch(normalizedUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      content,
+      heuristics,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Proxy inference failed with status ${response.status}`);
+  }
+
+  const payload = await response.json();
+  return parseCloudPayload(payload);
+}
+
 export async function enrichWithGroq({ apiKey, model, content, heuristics }) {
   if (!apiKey) {
     return null;
@@ -403,5 +437,5 @@ export async function enrichWithGroq({ apiKey, model, content, heuristics }) {
 
   const payload = await response.json();
   const parsed = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
-  return parsed;
+  return parseCloudPayload(parsed);
 }

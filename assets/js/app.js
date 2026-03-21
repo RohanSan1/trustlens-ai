@@ -1,6 +1,6 @@
 import { cloudConfig } from "./config.js";
 import { demoScenarios, patternDefinitions } from "./data.js";
-import { analyzeContent, enrichWithGroq, generateReport } from "./engine.js";
+import { analyzeContent, enrichWithCloudProxy, enrichWithGroq, generateReport } from "./engine.js";
 
 const settingsStorageKey = "trustlens-cloud-settings";
 
@@ -43,6 +43,7 @@ const elements = {
   settingsDrawer: document.querySelector("#settings-drawer"),
   toggleSettings: document.querySelector("#toggle-settings"),
   closeSettings: document.querySelector("#close-settings"),
+  proxyUrlInput: document.querySelector("#proxy-url-input"),
   apiKeyInput: document.querySelector("#api-key-input"),
   modelInput: document.querySelector("#model-input"),
   saveSettings: document.querySelector("#save-settings"),
@@ -71,17 +72,47 @@ function saveSettings(settings) {
 }
 
 function applySettingsToForm() {
+  elements.proxyUrlInput.value = state.settings.proxyUrl || "";
   elements.apiKeyInput.value = state.settings.apiKey || "";
   elements.modelInput.value = state.settings.model || cloudConfig.model;
   updateModePill();
 }
 
-function updateModePill(cloudUsed = false) {
-  elements.analysisMode.textContent = cloudUsed
-    ? "Cloud + local AI"
-    : state.settings.apiKey
-      ? "Local AI fallback"
-      : "Demo mode";
+function hasProxyUrl() {
+  return Boolean(state.settings.proxyUrl?.trim());
+}
+
+function hasBrowserKey() {
+  return Boolean(state.settings.apiKey?.trim());
+}
+
+function updateModePill({ cloudUsed = false, source = "" } = {}) {
+  if (cloudUsed && source === "proxy") {
+    elements.analysisMode.textContent = "Secure cloud proxy";
+    return;
+  }
+
+  if (cloudUsed && source === "browserKey") {
+    elements.analysisMode.textContent = "Cloud + local AI";
+    return;
+  }
+
+  if (source === "proxyError") {
+    elements.analysisMode.textContent = hasBrowserKey() ? "Proxy fallback" : "Local AI fallback";
+    return;
+  }
+
+  if (source === "browserKeyError") {
+    elements.analysisMode.textContent = hasProxyUrl() ? "Proxy ready" : "Local AI fallback";
+    return;
+  }
+
+  if (hasProxyUrl()) {
+    elements.analysisMode.textContent = "Proxy ready";
+    return;
+  }
+
+  elements.analysisMode.textContent = hasBrowserKey() ? "Browser-key fallback" : "Demo mode";
 }
 
 function setActiveScenario(id) {
@@ -359,23 +390,39 @@ async function runAnalysis() {
     const ocrText = state.imageFile ? await runOcr() : state.ocrText;
     const heuristics = analyzeContent({ text, url, ocrText });
     let cloudResult = null;
+    let cloudMode = { cloudUsed: false, source: "" };
 
-    if (state.settings.apiKey) {
+    if (hasProxyUrl()) {
       try {
-        cloudResult = await enrichWithGroq({
-          apiKey: state.settings.apiKey,
+        cloudResult = await enrichWithCloudProxy({
+          proxyUrl: state.settings.proxyUrl.trim(),
           model: state.settings.model || cloudConfig.model,
           content: { text, url, ocrText },
           heuristics,
         });
-        updateModePill(true);
+        cloudMode = { cloudUsed: true, source: "proxy" };
       } catch (error) {
-        updateModePill(false);
+        cloudMode = { cloudUsed: false, source: "proxyError" };
       }
-    } else {
-      updateModePill(false);
     }
 
+    if (!cloudResult && hasBrowserKey()) {
+      try {
+        cloudResult = await enrichWithGroq({
+          apiKey: state.settings.apiKey.trim(),
+          model: state.settings.model || cloudConfig.model,
+          content: { text, url, ocrText },
+          heuristics,
+        });
+        cloudMode = { cloudUsed: true, source: "browserKey" };
+      } catch (error) {
+        cloudMode = cloudMode.source === "proxyError"
+          ? cloudMode
+          : { cloudUsed: false, source: "browserKeyError" };
+      }
+    }
+
+    updateModePill(cloudMode);
     renderResult(heuristics, cloudResult);
   } finally {
     elements.analyzeButton.disabled = false;
@@ -443,10 +490,11 @@ function setupSettings() {
   elements.saveSettings.addEventListener("click", () => {
     saveSettings({
       provider: "groq",
+      proxyUrl: elements.proxyUrlInput.value.trim(),
       apiKey: elements.apiKeyInput.value.trim(),
       model: elements.modelInput.value.trim() || cloudConfig.model,
     });
-    updateModePill(false);
+    updateModePill();
     closeSettings();
   });
 

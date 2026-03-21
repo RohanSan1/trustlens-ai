@@ -800,6 +800,12 @@ h1 span,
   min-height: 136px;
 }
 
+.field-note {
+  margin: -6px 0 18px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
 .settings-drawer {
   position: fixed;
   inset: 0;
