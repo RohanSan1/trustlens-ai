@@ -310,6 +310,8 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
     (patterns.payment > 15 && patterns.impersonation > 10 ? 10 : 0) +
     (patterns.payment > 15 && patterns.emotion > 10 ? 8 : 0) +
     (patterns.payment > 15 && /\$\d+/.test(mergedText) ? 6 : 0) +
+    (patterns.linkRisk > 20 && patterns.urgency > 20 && /(?:pay now|failure to pay|avoid suspension|final notice|last warning)/.test(lowered) ? 14 : 0) +
+    (patterns.impersonation > 10 && patterns.linkRisk > 20 && /\b(?:toll|dmv|student|grant|bank|recruiter|landlord|internship)\b/.test(lowered) ? 10 : 0) +
     (/\btelegram\b|\bwhatsapp\b|\bkindly\b|\bremote internship\b|\bonboarding fee\b/.test(lowered) ? 18 : 0) +
     (/\babroad\b|\bcourier the keys\b|\bcannot show it in person\b/.test(lowered) ? 18 : 0) +
     (/\btoll\b|\bdmv\b|\bstudent portal\b|\bgrant\b|\blandlord\b|\bmanager\b/.test(lowered) ? 8 : 0) +
