@@ -4,6 +4,8 @@ import { analyzeContent, enrichWithGroq, generateReport } from "./engine.js";
 
 const settingsStorageKey = "trustlens-cloud-settings";
 
+const supportedOcrTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
+
 const state = {
   imageFile: null,
   imageUrl: "",
@@ -284,6 +286,14 @@ function clearAll() {
 
 function handleImage(file) {
   clearImageState();
+
+  if (!supportedOcrTypes.has(file.type)) {
+    elements.ocrPreviewWrap.classList.remove("hidden");
+    elements.ocrStatus.textContent = "Unsupported image type";
+    elements.ocrText.textContent = "Use a PNG, JPG, or WEBP screenshot for OCR.";
+    return;
+  }
+
   state.imageFile = file;
   state.imageUrl = URL.createObjectURL(file);
   elements.imagePreview.src = state.imageUrl;
