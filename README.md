@@ -137,7 +137,7 @@ Users can upload a screenshot of a suspicious conversation or message. TrustLens
 
 The app now supports a secure Cloudflare Worker proxy for Groq. That keeps the real `GROQ_API_KEY` off the frontend while still letting the GitHub Pages app request richer AI explanations.
 
-The frontend keeps both placeholders blank by default:
+The frontend now ships with the deployed proxy URL prefilled, while the browser API key remains blank by default:
 
 ```js
 proxyUrl: "", // Fill this in with your deployed Cloudflare Worker URL for secure cloud AI.
@@ -180,7 +180,7 @@ The repo now includes a production-safe cloud path.
 
 1. Add GitHub repository secrets named `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `GROQ_API_KEY`.
 2. Let the included workflow deploy the worker from `cloudflare/worker.js`.
-3. Paste the resulting Worker URL into the app's **Cloud Setup** drawer or set `proxyUrl` in `assets/js/config.js`.
+3. The public app already points at the deployed Worker URL by default. If you rotate or replace the worker, update `proxyUrl` in `assets/js/config.js` or paste the new URL into the app's **Cloud Setup** drawer.
 4. Leave the browser-side API key blank for the public demo.
 
 A quick setup guide lives in `cloudflare/README.md`.
