@@ -286,7 +286,13 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
     emotion: matchPhrases(lowered, phraseGroups.emotion),
   };
 
-  const urlSignals = analyzeUrl(url || mergedText.match(/https?:\/\/\S+/)?.[0] || "");
+  const extractedUrl =
+    url ||
+    mergedText.match(/https?:\/\/\S+/)?.[0] ||
+    mergedText.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?/i)?.[0] ||
+    "";
+
+  const urlSignals = analyzeUrl(extractedUrl);
   const patterns = {
     urgency: clamp(matches.urgency.length * 13, 0, 100),
     payment: clamp(matches.payment.length * 15, 0, 100),
