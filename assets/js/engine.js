@@ -7,18 +7,25 @@ const phraseGroups = {
     "right now",
     "within 15 minutes",
     "within 30 minutes",
+    "within 24 hours",
     "final notice",
+    "final reminder",
     "last warning",
     "act now",
     "today only",
     "expires today",
+    "failure to pay",
+    "deadline",
     "avoid suspension",
     "legal action",
   ],
   payment: [
     "payment",
     "pay now",
+    "pay immediately",
+    "balance",
     "deposit",
+    "penalty",
     "fee",
     "wire transfer",
     "gift card",
@@ -33,6 +40,8 @@ const phraseGroups = {
     "password",
     "otp",
     "verification code",
+    "one-time verification code",
+    "confirm your",
     "login",
     "sign in",
     "2fa",
@@ -41,6 +50,8 @@ const phraseGroups = {
   ],
   impersonation: [
     "dmv",
+    "toll",
+    "vehicle",
     "bank",
     "scholarship",
     "grant",
@@ -271,23 +282,33 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
   const urlSignals = analyzeUrl(url || mergedText.match(/https?:\/\/\S+/)?.[0] || "");
   const patterns = {
     urgency: clamp(matches.urgency.length * 13, 0, 100),
-    payment: clamp(matches.payment.length * 16, 0, 100),
+    payment: clamp(matches.payment.length * 15, 0, 100),
     credentials: clamp(matches.credentials.length * 18, 0, 100),
-    impersonation: clamp(matches.impersonation.length * 11, 0, 100),
+    impersonation: clamp(matches.impersonation.length * 12, 0, 100),
     linkRisk: clamp(urlSignals.score, 0, 100),
     emotion: clamp(matches.emotion.length * 10, 0, 100),
   };
 
+  const contextualBoost =
+    (patterns.linkRisk > 15 && patterns.urgency > 20 ? 10 : 0) +
+    (patterns.linkRisk > 15 && patterns.payment > 15 ? 10 : 0) +
+    (patterns.impersonation > 20 && patterns.urgency > 20 ? 10 : 0) +
+    (patterns.credentials > 15 && patterns.linkRisk > 10 ? 18 : 0) +
+    (patterns.payment > 15 && /\$\d+/.test(mergedText) ? 6 : 0) +
+    (/\btelegram\b|\bwhatsapp\b|\bkindly\b/.test(lowered) ? 12 : 0) +
+    (/\btoll\b|\bdmv\b|\bstudent portal\b|\bgrant\b|\blandlord\b|\bmanager\b/.test(lowered) ? 8 : 0) +
+    ((mergedText.match(/https?:\/\//g) || []).length ? 4 : 0);
+
   const weightedScore = clamp(
     Math.round(
-      patterns.urgency * 0.16 +
-        patterns.payment * 0.22 +
-        patterns.credentials * 0.22 +
-        patterns.impersonation * 0.14 +
-        patterns.linkRisk * 0.18 +
-        patterns.emotion * 0.08 +
+      patterns.urgency * 0.24 +
+        patterns.payment * 0.28 +
+        patterns.credentials * 0.34 +
+        patterns.impersonation * 0.2 +
+        patterns.linkRisk * 0.3 +
+        patterns.emotion * 0.12 +
         (mergedText.split("!").length - 1) * 2 +
-        (/\btelegram\b|\bwhatsapp\b|\bkindly\b/.test(lowered) ? 8 : 0)
+        contextualBoost
     ),
     0,
     100
@@ -299,11 +320,11 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
     patternDefinitions.find((definition) => definition.key === summary.dominantPattern)?.label ||
     "Suspicious behavior";
   const label =
-    weightedScore > 85
+    weightedScore > 80
       ? "Critical risk"
-      : weightedScore > 65
+      : weightedScore > 55
         ? "High risk"
-        : weightedScore > 40
+        : weightedScore > 30
           ? "Needs verification"
           : "Low confidence warning";
 
