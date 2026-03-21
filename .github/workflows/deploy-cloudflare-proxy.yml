@@ -12,7 +12,6 @@ on:
 
 jobs:
   deploy:
-    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && secrets.GROQ_API_KEY != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
