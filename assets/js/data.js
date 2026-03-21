@@ -1,17 +1,17 @@
 export const demoScenarios = [
   {
-    id: "toll",
-    label: "Fake Toll Notice",
-    text:
-      "FINAL NOTICE: Your vehicle has an unpaid toll balance of $12.40. Failure to pay in 30 minutes will result in a $75 penalty and DMV suspension. Pay now at https://pay-toll-fast-help.com/verify to avoid legal action.",
-    url: "https://pay-toll-fast-help.com/verify",
-  },
-  {
     id: "job",
     label: "Internship Scam",
     text:
       "Hello candidate, we reviewed your profile and selected you for a remote internship. Training starts tomorrow. Kindly contact our manager on Telegram and submit a refundable onboarding fee of $85 to secure your slot today.",
     url: "",
+  },
+  {
+    id: "school",
+    label: "Scholarship Phishing",
+    text:
+      "Congratulations. Your education grant has been approved. To release your funds, confirm your student portal password and one-time verification code at https://student-awards-check.co/login within 15 minutes.",
+    url: "https://student-awards-check.co/login",
   },
   {
     id: "rental",
@@ -21,11 +21,11 @@ export const demoScenarios = [
     url: "",
   },
   {
-    id: "school",
-    label: "Scholarship Phishing",
+    id: "toll",
+    label: "Fake Toll Notice",
     text:
-      "Congratulations. Your education grant has been approved. To release your funds, confirm your student portal password and one-time verification code at https://student-awards-check.co/login within 15 minutes.",
-    url: "https://student-awards-check.co/login",
+      "FINAL NOTICE: Your vehicle has an unpaid toll balance of $12.40. Failure to pay in 30 minutes will result in a $75 penalty and DMV suspension. Pay now at https://pay-toll-fast-help.com/verify to avoid legal action.",
+    url: "https://pay-toll-fast-help.com/verify",
   },
 ];
 
