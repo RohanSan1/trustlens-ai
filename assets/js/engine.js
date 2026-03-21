@@ -376,7 +376,7 @@ export async function enrichWithCloudProxy({ proxyUrl, model, content, heuristic
     return null;
   }
 
-  const normalizedUrl = proxyUrl.replace(//+$/, "");
+  const normalizedUrl = proxyUrl.replace(/\/+$/, "");
   const response = await fetch(normalizedUrl, {
     method: "POST",
     headers: {
