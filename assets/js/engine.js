@@ -33,6 +33,7 @@ const phraseGroups = {
     "bitcoin",
     "bank transfer",
     "onboarding fee",
+    "refundable onboarding fee",
     "security deposit",
     "reserve the unit",
   ],
@@ -58,6 +59,8 @@ const phraseGroups = {
     "manager",
     "landlord",
     "recruiter",
+    "internship",
+    "apartment",
     "delivery",
     "government",
     "student portal",
@@ -72,6 +75,10 @@ const phraseGroups = {
     "penalty",
     "suspension",
     "approved",
+    "refundable",
+    "abroad",
+    "courier the keys",
+    "cannot show it in person",
     "avoid",
     "warning",
   ],
@@ -294,8 +301,11 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
     (patterns.linkRisk > 15 && patterns.payment > 15 ? 10 : 0) +
     (patterns.impersonation > 20 && patterns.urgency > 20 ? 10 : 0) +
     (patterns.credentials > 15 && patterns.linkRisk > 10 ? 18 : 0) +
+    (patterns.payment > 15 && patterns.impersonation > 10 ? 10 : 0) +
+    (patterns.payment > 15 && patterns.emotion > 10 ? 8 : 0) +
     (patterns.payment > 15 && /\$\d+/.test(mergedText) ? 6 : 0) +
-    (/\btelegram\b|\bwhatsapp\b|\bkindly\b/.test(lowered) ? 12 : 0) +
+    (/\btelegram\b|\bwhatsapp\b|\bkindly\b|\bremote internship\b|\bonboarding fee\b/.test(lowered) ? 18 : 0) +
+    (/\babroad\b|\bcourier the keys\b|\bcannot show it in person\b/.test(lowered) ? 18 : 0) +
     (/\btoll\b|\bdmv\b|\bstudent portal\b|\bgrant\b|\blandlord\b|\bmanager\b/.test(lowered) ? 8 : 0) +
     ((mergedText.match(/https?:\/\//g) || []).length ? 4 : 0);
 
