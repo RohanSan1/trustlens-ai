@@ -17,6 +17,8 @@ const phraseGroups = {
     "failure to pay",
     "deadline",
     "avoid suspension",
+    "account suspension",
+    "access suspension",
     "legal action",
   ],
   payment: [
@@ -307,6 +309,7 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
     (patterns.linkRisk > 15 && patterns.payment > 15 ? 10 : 0) +
     (patterns.impersonation > 20 && patterns.urgency > 20 ? 10 : 0) +
     (patterns.credentials > 15 && patterns.linkRisk > 10 ? 18 : 0) +
+    (patterns.credentials > 35 && patterns.urgency > 10 ? 8 : 0) +
     (patterns.payment > 15 && patterns.impersonation > 10 ? 10 : 0) +
     (patterns.payment > 15 && patterns.emotion > 10 ? 8 : 0) +
     (patterns.payment > 15 && /\$\d+/.test(mergedText) ? 6 : 0) +
