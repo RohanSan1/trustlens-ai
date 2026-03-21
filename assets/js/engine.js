@@ -1,0 +1,363 @@
+import { patternDefinitions } from "./data.js";
+
+const phraseGroups = {
+  urgency: [
+    "urgent",
+    "immediately",
+    "right now",
+    "within 15 minutes",
+    "within 30 minutes",
+    "final notice",
+    "last warning",
+    "act now",
+    "today only",
+    "expires today",
+    "avoid suspension",
+    "legal action",
+  ],
+  payment: [
+    "payment",
+    "pay now",
+    "deposit",
+    "fee",
+    "wire transfer",
+    "gift card",
+    "crypto",
+    "bitcoin",
+    "bank transfer",
+    "onboarding fee",
+    "security deposit",
+    "reserve the unit",
+  ],
+  credentials: [
+    "password",
+    "otp",
+    "verification code",
+    "login",
+    "sign in",
+    "2fa",
+    "pin",
+    "account number",
+  ],
+  impersonation: [
+    "dmv",
+    "bank",
+    "scholarship",
+    "grant",
+    "manager",
+    "landlord",
+    "recruiter",
+    "delivery",
+    "government",
+    "student portal",
+    "legal action",
+  ],
+  emotion: [
+    "congratulations",
+    "selected",
+    "high demand",
+    "limited",
+    "secure your slot",
+    "penalty",
+    "suspension",
+    "approved",
+    "avoid",
+    "warning",
+  ],
+};
+
+const shorteners = ["bit.ly", "tinyurl.com", "goo.gl", "t.ly", "is.gd"];
+
+function normalizeText(input) {
+  return (input || "").replace(/\s+/g, " ").trim();
+}
+
+function matchPhrases(text, phrases) {
+  return phrases.filter((phrase) => text.includes(phrase));
+}
+
+function titleCase(value) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function analyzeUrl(url) {
+  if (!url) {
+    return { score: 0, evidence: [] };
+  }
+
+  const lowered = url.toLowerCase();
+  const evidence = [];
+  let score = 0;
+
+  if (!lowered.startsWith("https://")) {
+    score += 8;
+    evidence.push({
+      title: "Missing secure protocol",
+      detail: "The link does not use HTTPS, which is unusual for trusted services.",
+    });
+  }
+
+  if (shorteners.some((shortener) => lowered.includes(shortener))) {
+    score += 14;
+    evidence.push({
+      title: "Shortened destination",
+      detail: "Shortened links hide where a user will actually land.",
+    });
+  }
+
+  if (/xn--|\d{1,3}(?:\.\d{1,3}){3}/.test(lowered)) {
+    score += 16;
+    evidence.push({
+      title: "Encoded or numeric domain",
+      detail: "Punycode or raw IP addresses often indicate spoofing attempts.",
+    });
+  }
+
+  if (/[a-z]+-[a-z]+-[a-z]+/.test(lowered)) {
+    score += 10;
+    evidence.push({
+      title: "Synthetic-looking domain",
+      detail: "The domain structure looks generated rather than brand-owned.",
+    });
+  }
+
+  if (/verify|secure|login|update|claim|pay|wallet/.test(lowered)) {
+    score += 12;
+    evidence.push({
+      title: "High-risk path language",
+      detail: "Words like verify, login, update, and pay are common in phishing flows.",
+    });
+  }
+
+  if (/\?.{40,}/.test(lowered) || lowered.length > 90) {
+    score += 8;
+    evidence.push({
+      title: "Long or obfuscated URL",
+      detail: "Long query strings are often used to hide suspicious destinations.",
+    });
+  }
+
+  return { score, evidence };
+}
+
+function buildEvidence(matches, urlEvidence) {
+  const evidence = [];
+
+  for (const [category, phrases] of Object.entries(matches)) {
+    if (!phrases.length) {
+      continue;
+    }
+
+    evidence.push({
+      key: category,
+      title: `${titleCase(category)} signals detected`,
+      detail: `Matched phrases: ${phrases.slice(0, 4).join(", ")}.`,
+    });
+  }
+
+  return [...evidence, ...urlEvidence];
+}
+
+function buildActions(score, patterns) {
+  const actions = [
+    {
+      title: "Pause before responding",
+      detail: "Do not click links, send money, or share credentials until you verify the sender through an official channel.",
+    },
+  ];
+
+  if (patterns.credentials > 30) {
+    actions.push({
+      title: "Protect account access",
+      detail: "If you already clicked or shared anything, change passwords and enable multi-factor authentication immediately.",
+    });
+  }
+
+  if (patterns.payment > 30) {
+    actions.push({
+      title: "Do not send payment",
+      detail: "Legitimate organizations rarely demand urgent transfers, deposits, or fees over text or direct message.",
+    });
+  }
+
+  if (patterns.impersonation > 28 || patterns.linkRisk > 28) {
+    actions.push({
+      title: "Verify with the real organization",
+      detail: "Use the official app, website, or phone number you already trust, not the one inside the suspicious message.",
+    });
+  }
+
+  if (score > 75) {
+    actions.push({
+      title: "Report and warn others",
+      detail: "Take a screenshot, report the sender on the platform, and warn family or classmates if the scam appears targeted.",
+    });
+  }
+
+  return actions.slice(0, 4);
+}
+
+function buildSafeReply(score) {
+  if (score > 75) {
+    return "I will not continue this conversation through this link or account. If this request is legitimate, contact me through an official verified channel.";
+  }
+
+  if (score > 45) {
+    return "Before I take any action, I need to verify this request independently using the official website or phone number.";
+  }
+
+  return "I’m verifying this message before responding. Please wait while I confirm through an official source.";
+}
+
+function buildHeadline(score, dominantPattern) {
+  if (score > 85) {
+    return `Likely high-confidence ${dominantPattern} scam`;
+  }
+  if (score > 65) {
+    return `Strong warning signs of ${dominantPattern}`;
+  }
+  if (score > 40) {
+    return `Caution: suspicious ${dominantPattern} behavior`;
+  }
+  return "Some risk signals detected";
+}
+
+function buildSummary(score, patterns, evidenceCount) {
+  const dominantPattern = Object.entries(patterns).sort((a, b) => b[1] - a[1])[0][0];
+  const dominantLabel =
+    patternDefinitions.find((definition) => definition.key === dominantPattern)?.label.toLowerCase() ||
+    dominantPattern;
+
+  const base =
+    score > 75
+      ? "This content combines multiple classic scam signals."
+      : score > 45
+        ? "This content shows enough suspicious behavior to require verification."
+        : "The content is not clearly safe and should still be verified.";
+
+  return {
+    headline: buildHeadline(score, dominantLabel),
+    detail: `${base} The strongest signals point to ${dominantLabel}, with ${evidenceCount} explainable red flags surfaced by TrustLens.`,
+    dominantPattern,
+  };
+}
+
+export function generateReport(result) {
+  return [
+    `TrustLens risk score: ${result.score}/100 (${result.label})`,
+    `Primary risk pattern: ${result.primaryLabel}`,
+    `Why it was flagged: ${result.summary.detail}`,
+    `Top evidence: ${result.evidence.slice(0, 3).map((item) => item.title).join("; ") || "No major evidence"}`,
+    `Recommended action: ${result.actions[0]?.detail || "Verify independently before acting."}`,
+  ].join("\n");
+}
+
+export function analyzeContent({ text = "", url = "", ocrText = "" }) {
+  const mergedText = normalizeText([text, ocrText].filter(Boolean).join(" "));
+  const lowered = mergedText.toLowerCase();
+
+  const matches = {
+    urgency: matchPhrases(lowered, phraseGroups.urgency),
+    payment: matchPhrases(lowered, phraseGroups.payment),
+    credentials: matchPhrases(lowered, phraseGroups.credentials),
+    impersonation: matchPhrases(lowered, phraseGroups.impersonation),
+    emotion: matchPhrases(lowered, phraseGroups.emotion),
+  };
+
+  const urlSignals = analyzeUrl(url || mergedText.match(/https?:\/\/\S+/)?.[0] || "");
+  const patterns = {
+    urgency: clamp(matches.urgency.length * 13, 0, 100),
+    payment: clamp(matches.payment.length * 16, 0, 100),
+    credentials: clamp(matches.credentials.length * 18, 0, 100),
+    impersonation: clamp(matches.impersonation.length * 11, 0, 100),
+    linkRisk: clamp(urlSignals.score, 0, 100),
+    emotion: clamp(matches.emotion.length * 10, 0, 100),
+  };
+
+  const weightedScore = clamp(
+    Math.round(
+      patterns.urgency * 0.16 +
+        patterns.payment * 0.22 +
+        patterns.credentials * 0.22 +
+        patterns.impersonation * 0.14 +
+        patterns.linkRisk * 0.18 +
+        patterns.emotion * 0.08 +
+        (mergedText.split("!").length - 1) * 2 +
+        (/\btelegram\b|\bwhatsapp\b|\bkindly\b/.test(lowered) ? 8 : 0)
+    ),
+    0,
+    100
+  );
+
+  const evidence = buildEvidence(matches, urlSignals.evidence);
+  const summary = buildSummary(weightedScore, patterns, evidence.length);
+  const primaryLabel =
+    patternDefinitions.find((definition) => definition.key === summary.dominantPattern)?.label ||
+    "Suspicious behavior";
+  const label =
+    weightedScore > 85
+      ? "Critical risk"
+      : weightedScore > 65
+        ? "High risk"
+        : weightedScore > 40
+          ? "Needs verification"
+          : "Low confidence warning";
+
+  return {
+    score: weightedScore,
+    label,
+    primaryLabel,
+    patterns,
+    evidence,
+    summary,
+    actions: buildActions(weightedScore, patterns),
+    reply: buildSafeReply(weightedScore),
+  };
+}
+
+export async function enrichWithGroq({ apiKey, model, content, heuristics }) {
+  if (!apiKey) {
+    return null;
+  }
+
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are TrustLens, an explainable consumer safety AI. Return concise JSON with keys verdict, explanation, actions, safeReply.",
+        },
+        {
+          role: "user",
+          content: JSON.stringify({
+            content,
+            heuristics,
+            instruction:
+              "Assess scam risk for a general audience. Be practical and plain-spoken. Output JSON only.",
+          }),
+        },
+      ],
+      response_format: { type: "json_object" },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Cloud inference failed with status ${response.status}`);
+  }
+
+  const payload = await response.json();
+  const parsed = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
+  return parsed;
+}

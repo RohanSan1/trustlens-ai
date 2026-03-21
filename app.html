@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrustLens Demo | Analyze Suspicious Content</title>
+    <meta
+      name="description"
+      content="Analyze suspicious texts, links, and screenshots with TrustLens."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+  <body class="app-page">
+    <div class="page-noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <img src="./assets/icons/logo-mark.svg" alt="" />
+        <span>TrustLens</span>
+      </a>
+      <nav class="site-nav">
+        <a href="./index.html#solution">How It Works</a>
+        <a href="./index.html#judges">Why It Wins</a>
+      </nav>
+      <a class="button button-small button-ghost" href="./index.html">Back Home</a>
+    </header>
+
+    <main class="app-shell">
+      <section class="app-intro reveal">
+        <div>
+          <p class="eyebrow">Interactive demo</p>
+          <h1>Run a live trust scan.</h1>
+          <p>
+            Paste suspicious text, add a URL, or upload a screenshot. TrustLens
+            will extract signals, score risk, and suggest the safest next step.
+          </p>
+        </div>
+        <button class="button button-secondary" id="toggle-settings" type="button">
+          Cloud AI Settings
+        </button>
+      </section>
+
+      <section class="demo-banner glass-card reveal">
+        <div>
+          <strong>Pitch tip:</strong>
+          Start with a preloaded demo scenario, then swap in a real screenshot to
+          show the OCR flow.
+        </div>
+        <div class="chip-row" id="scenario-chips"></div>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="workspace-panel glass-card reveal">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Input</p>
+              <h2>Suspicious content</h2>
+            </div>
+            <span class="live-pill">Live analysis</span>
+          </div>
+
+          <label class="field-label" for="analysis-text">Message or transcript</label>
+          <textarea
+            id="analysis-text"
+            class="field-control"
+            rows="10"
+            placeholder="Paste the suspicious message, email, or offer here..."
+          ></textarea>
+
+          <label class="field-label" for="analysis-url">Suspicious link</label>
+          <input
+            id="analysis-url"
+            class="field-control"
+            type="url"
+            placeholder="https://example-link-you-do-not-trust.com"
+          />
+
+          <div class="upload-box" id="upload-box">
+            <div>
+              <p class="upload-title">Upload screenshot</p>
+              <p class="upload-subtitle">
+                Drag in a message screenshot to extract text with OCR.
+              </p>
+            </div>
+            <label class="button button-ghost" for="image-input">Choose Image</label>
+            <input id="image-input" type="file" accept="image/*" hidden />
+          </div>
+
+          <div class="image-preview hidden" id="image-preview-wrap">
+            <img id="image-preview" alt="Uploaded suspicious content preview" />
+            <p id="image-name"></p>
+          </div>
+
+          <div class="ocr-preview glass-subcard hidden" id="ocr-preview-wrap">
+            <div class="subcard-header">
+              <h3>OCR extraction</h3>
+              <span id="ocr-status">Waiting for image</span>
+            </div>
+            <p id="ocr-text">Upload an image to extract text.</p>
+          </div>
+
+          <div class="action-row">
+            <button class="button button-primary" id="analyze-button" type="button">
+              Analyze Content
+            </button>
+            <button class="button button-secondary" id="clear-button" type="button">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="workspace-results reveal">
+          <div class="glass-card result-hero">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Result</p>
+                <h2>Trust verdict</h2>
+              </div>
+              <span class="live-pill" id="analysis-mode">Demo mode</span>
+            </div>
+            <div class="result-score">
+              <div class="dynamic-ring" id="risk-ring">
+                <span id="risk-score">--</span>
+                <small>risk score</small>
+              </div>
+              <div class="result-copy">
+                <p class="verdict" id="risk-label">Awaiting analysis</p>
+                <h3 id="summary-headline">Paste suspicious content to begin.</h3>
+                <p id="summary-text">
+                  TrustLens will explain the strongest risk signals, likely scam
+                  pattern, and safest response.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-stack">
+            <article class="glass-card">
+              <div class="subcard-header">
+                <h3>Detected scam patterns</h3>
+                <span>Weighted signals</span>
+              </div>
+              <div class="pattern-bars" id="pattern-bars"></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="subcard-header">
+                <h3>Evidence</h3>
+                <span>Why TrustLens flagged it</span>
+              </div>
+              <div class="evidence-list" id="evidence-list"></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="subcard-header">
+                <h3>Safe next steps</h3>
+                <span>Actionable response</span>
+              </div>
+              <div class="action-list" id="action-list"></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="subcard-header">
+                <h3>Safe reply draft</h3>
+                <button class="text-button" id="copy-reply" type="button">
+                  Copy
+                </button>
+              </div>
+              <textarea
+                id="reply-draft"
+                class="field-control result-textarea"
+                rows="5"
+                readonly
+              ></textarea>
+            </article>
+
+            <article class="glass-card">
+              <div class="subcard-header">
+                <h3>Pitch-ready summary</h3>
+                <span>One-screen explanation</span>
+              </div>
+              <textarea
+                id="report-output"
+                class="field-control result-textarea"
+                rows="6"
+                readonly
+              ></textarea>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="settings-drawer hidden" id="settings-drawer" aria-hidden="true">
+      <div class="settings-panel glass-card">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Optional cloud layer</p>
+            <h2>Free-tier AI settings</h2>
+          </div>
+          <button class="text-button" id="close-settings" type="button">Close</button>
+        </div>
+        <p class="settings-copy">
+          The demo works without any API key. If you want richer summaries,
+          paste a temporary Groq key below. In production, move this into a
+          serverless function.
+        </p>
+        <label class="field-label" for="api-key-input">Groq API key</label>
+        <input
+          id="api-key-input"
+          class="field-control"
+          type="password"
+          placeholder="gsk_..."
+        />
+        <label class="field-label" for="model-input">Model</label>
+        <input
+          id="model-input"
+          class="field-control"
+          type="text"
+          value="llama-3.3-70b-versatile"
+        />
+        <div class="action-row">
+          <button class="button button-primary" id="save-settings" type="button">
+            Save Settings
+          </button>
+          <button class="button button-secondary" id="reset-settings" type="button">
+            Reset
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script type="module" src="./assets/js/app.js"></script>
+  </body>
+</html>
