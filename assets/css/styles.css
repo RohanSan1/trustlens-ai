@@ -533,6 +533,106 @@ h1 span,
   transform: translateY(-1px);
 }
 
+.chip.is-active {
+  border-color: rgba(125, 249, 207, 0.7);
+  background: rgba(125, 249, 207, 0.12);
+  box-shadow: 0 10px 32px rgba(125, 249, 207, 0.16);
+}
+
+.stage-strip {
+  margin: 0 0 24px;
+  padding: 26px;
+  display: grid;
+  gap: 20px;
+  background:
+    radial-gradient(circle at top left, rgba(125, 249, 207, 0.14), transparent 36%),
+    var(--panel);
+}
+
+.stage-copy h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.stage-copy p,
+.stage-step p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stage-step {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.stage-step span {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: rgba(125, 249, 207, 0.14);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.stage-step strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+}
+
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.presenter-mode .site-nav {
+  display: none;
+}
+
+.presenter-mode .app-shell {
+  width: min(1320px, calc(100vw - 32px));
+}
+
+.presenter-mode .stage-strip,
+.presenter-mode .workspace-panel,
+.presenter-mode .result-hero,
+.presenter-mode .results-stack .glass-card {
+  background: var(--panel-strong);
+}
+
+.presenter-mode .stage-strip,
+.presenter-mode .result-hero {
+  border-color: rgba(125, 249, 207, 0.22);
+}
+
+.presenter-mode .result-hero {
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.42);
+}
+
+.presenter-mode .dynamic-ring {
+  transform: scale(1.08);
+}
+
+.presenter-mode .summary-text,
+.presenter-mode .field-control,
+.presenter-mode .action-item p,
+.presenter-mode .evidence-item p {
+  font-size: 1rem;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(320px, 0.92fr) minmax(360px, 1.08fr);
@@ -748,7 +848,8 @@ h1 span,
   .solution-grid .steps-grid,
   .judges-grid,
   .impact-stack,
-  .results-stack {
+  .results-stack,
+  .stage-grid {
     grid-template-columns: 1fr;
   }
 
