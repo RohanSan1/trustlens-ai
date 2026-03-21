@@ -44,6 +44,9 @@ const elements = {
   modelInput: document.querySelector("#model-input"),
   saveSettings: document.querySelector("#save-settings"),
   resetSettings: document.querySelector("#reset-settings"),
+  loadBestDemo: document.querySelector("#load-best-demo"),
+  presenterMode: document.querySelector("#presenter-mode"),
+  resetPitch: document.querySelector("#reset-pitch"),
 };
 
 function loadSettings() {
@@ -76,6 +79,23 @@ function updateModePill(cloudUsed = false) {
     : state.settings.apiKey
       ? "Local AI fallback"
       : "Demo mode";
+}
+
+function setActiveScenario(id) {
+  elements.scenarioChips.querySelectorAll("[data-scenario-id]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.scenarioId === id);
+  });
+}
+
+function setPresenterMode(enabled) {
+  document.body.classList.toggle("presenter-mode", enabled);
+  if (elements.presenterMode) {
+    elements.presenterMode.textContent = enabled ? "Exit presenter mode" : "Presenter mode";
+  }
+}
+
+function togglePresenterMode() {
+  setPresenterMode(!document.body.classList.contains("presenter-mode"));
 }
 
 function revealOnScroll() {
@@ -217,6 +237,7 @@ function loadScenario(scenario, shouldAnalyze = false) {
   elements.text.value = scenario.text;
   elements.url.value = scenario.url;
   clearImageState();
+  setActiveScenario(scenario.id);
   setStatusState({
     headline: `${scenario.label} loaded`,
     detail: "Click Analyze Content to run the TrustLens scan.",
@@ -248,6 +269,7 @@ function clearAll() {
   elements.text.value = "";
   elements.url.value = "";
   clearImageState();
+  setActiveScenario("");
   elements.replyDraft.value = "";
   elements.reportOutput.value = "";
   elements.patternBars.innerHTML = "";
@@ -430,8 +452,11 @@ function setupSettings() {
 }
 
 function seedInitialDemo() {
+  const params = new URLSearchParams(window.location.search);
   const preferredScenario =
     demoScenarios.find((scenario) => window.location.hash.includes(scenario.id)) || demoScenarios[0];
+
+  setPresenterMode(params.get("present") === "1");
   loadScenario(preferredScenario, false);
   runAnalysis();
 }
@@ -440,6 +465,14 @@ function bindEvents() {
   elements.analyzeButton.addEventListener("click", runAnalysis);
   elements.clearButton.addEventListener("click", clearAll);
   elements.copyReply.addEventListener("click", copyReplyDraft);
+  elements.loadBestDemo?.addEventListener("click", () => loadScenario(demoScenarios[0], true));
+  elements.presenterMode?.addEventListener("click", togglePresenterMode);
+  elements.resetPitch?.addEventListener("click", () => {
+    setPresenterMode(false);
+    clearAll();
+    seedInitialDemo();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 }
 
 function init() {
