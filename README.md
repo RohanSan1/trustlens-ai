@@ -1,13 +1,13 @@
 # TrustLens
 
-TrustLens is an AI-powered consumer safety tool that helps people detect scams, manipulation, and suspicious digital requests before they lose money, data, or trust.
+TrustLens is an AI-powered student safety tool that helps people detect scams, manipulation, and suspicious digital requests before they lose money, data, or trust.
 
 Live demo: `https://rohan5commit.github.io/trustlens-ai/`  
 GitHub repo: `https://github.com/Rohan5commit/trustlens-ai`
 
 ## Pitch in One Sentence
 
-TrustLens is the AI layer for digital trust: paste a message, link, or screenshot, and it explains whether you are being manipulated and what to do next.
+TrustLens helps students detect scam messages, fake internships, phishing links, and suspicious offers before they lose money or data.
 
 ## The Problem
 
@@ -47,16 +47,15 @@ This is not just another chatbot. TrustLens applies AI to a high-friction, high-
 
 ### 2. Real-World Impact
 
-The audience is broad and obvious:
+TrustLens starts with one urgent wedge: students.
 
-- Students
-- Parents
-- Seniors
-- Job seekers
-- Renters
-- Anyone receiving suspicious links, offers, or messages
+- Fake internships
+- Scholarship phishing
+- Campus housing scams
+- Student portal credential theft
+- "Pay this fee now" opportunity scams
 
-Preventing scams is easy for judges to understand and easy for users to value.
+That makes the product easy to pitch in a school competition, easy for judges to relate to, and still broad enough to expand later into families, renters, job seekers, and banks.
 
 ### 3. Feasibility
 
@@ -75,6 +74,17 @@ This demos extremely well on stage:
 2. Show the instant risk verdict.
 3. Swap in a screenshot and run OCR.
 4. Explain how TrustLens protects real people in real time.
+
+## Why This Starts With Students
+
+Students are a strong launch wedge because they are hit with high-volume, high-pressure scams at exactly the moment they are making life-changing decisions.
+
+- Internship and job offers feel exciting, so urgency works
+- Scholarship scams exploit financial pressure
+- Student portal phishing targets accounts with real value
+- Housing scams hit students moving fast and paying deposits
+
+Starting with students makes the pitch sharper. Expanding from students makes the business larger.
 
 ## Product Features
 
@@ -99,10 +109,10 @@ This demos extremely well on stage:
 
 ### Demo-Ready Scenarios
 
-- Fake toll notice
 - Internship scam
-- Rental deposit scam
 - Scholarship phishing
+- Rental deposit scam
+- Fake toll notice
 
 ## How It Works
 
@@ -132,6 +142,21 @@ The placeholder is intentionally blank:
 ```js
 apiKey: "", // Fill this in before demo if you want live cloud-generated explanations.
 ```
+
+## What Makes This Different From ChatGPT
+
+TrustLens is not a general chatbot. It is a purpose-built, explainable scam-risk engine.
+
+What it adds beyond a generic LLM chat experience:
+
+- Screenshot OCR in the same flow
+- URL and domain risk detection
+- Weighted scam-pattern scoring
+- Evidence cards instead of vague answers
+- Safe next steps and a reply draft
+- A repeatable, demo-ready interface built for trust decisions
+
+The product feels narrower than ChatGPT, and that is the point. It is opinionated, faster to use, and easier to trust for one critical job.
 
 ## Tech Stack
 
@@ -164,22 +189,29 @@ trustlens-ai/
         └── site.js
 ```
 
-## Business and Expansion Potential
+## Why This Can Become a Business
 
-TrustLens can expand from a pitch prototype into:
+TrustLens can start as a student safety tool and expand outward in layers.
 
-- A browser extension
-- A messaging share target
-- A school safety tool
-- A bank anti-fraud companion
-- A family trust dashboard
+Launch wedge:
+
+- Student scam detection for internships, scholarships, housing, and phishing
+
+Expansion path:
+
+- School and university safety partnerships
+- Family trust dashboards
+- Browser extension and messaging share flows
+- Bank and fintech anti-fraud companion tools
 
 Potential revenue models:
 
-- Consumer premium safety features
-- School and university partnerships
+- School and university subscriptions
+- Consumer premium safety plans
 - Bank and fintech integrations
 - Fraud prevention SaaS for support teams
+
+That combination makes TrustLens feel like more than a prototype. It feels like a focused wedge into a large trust-and-safety market.
 
 ## Why Judges Should Remember It
 
@@ -195,11 +227,11 @@ That makes it:
 
 ## Demo Flow
 
-1. Open the live app.
-2. Click a preloaded scenario such as `Fake Toll Notice`.
-3. Show the risk score, evidence, and safe next steps.
+1. Open the live app in stage mode.
+2. Start with the `Internship Scam` preset.
+3. Show the risk score, evidence cards, and safe reply draft.
 4. Upload a screenshot to show OCR-based analysis.
-5. Explain that the same system can protect students, families, and seniors across messaging platforms.
+5. Explain how TrustLens starts with students and expands to families, schools, and banks.
 
 ## Next Steps
 
