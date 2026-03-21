@@ -234,13 +234,13 @@ function buildSafeReply(score) {
 }
 
 function buildHeadline(score, dominantPattern) {
-  if (score > 85) {
+  if (score > 80) {
     return `Likely high-confidence ${dominantPattern} scam`;
   }
-  if (score > 65) {
+  if (score > 55) {
     return `Strong warning signs of ${dominantPattern}`;
   }
-  if (score > 40) {
+  if (score > 30) {
     return `Caution: suspicious ${dominantPattern} behavior`;
   }
   return "Some risk signals detected";
@@ -253,11 +253,13 @@ function buildSummary(score, patterns, evidenceCount) {
     dominantPattern;
 
   const base =
-    score > 75
+    score > 80
       ? "This content combines multiple classic scam signals."
-      : score > 45
-        ? "This content shows enough suspicious behavior to require verification."
-        : "The content is not clearly safe and should still be verified.";
+      : score > 55
+        ? "This content shows strong scam indicators and should not be trusted without independent verification."
+        : score > 30
+          ? "This content shows enough suspicious behavior to require verification."
+          : "The content is not clearly safe and should still be verified.";
 
   return {
     headline: buildHeadline(score, dominantLabel),
