@@ -19,6 +19,7 @@ const phraseGroups = {
     "avoid suspension",
     "account suspension",
     "access suspension",
+    "tonight",
     "legal action",
   ],
   payment: [
@@ -74,6 +75,8 @@ const phraseGroups = {
     "high demand",
     "limited",
     "secure your slot",
+    "lose your slot",
+    "lose my slot",
     "penalty",
     "suspension",
     "approved",
@@ -234,14 +237,18 @@ function buildSafeReply(score) {
 }
 
 function buildHeadline(score, dominantPattern) {
+  const normalizedPattern = dominantPattern.replace(/^suspicious\s+/, "");
+
   if (score > 80) {
-    return `Likely high-confidence ${dominantPattern} scam`;
+    return `Likely high-confidence ${normalizedPattern} scam`;
   }
   if (score > 55) {
-    return `Strong warning signs of ${dominantPattern}`;
+    return `Strong warning signs of ${normalizedPattern}`;
   }
   if (score > 30) {
-    return `Caution: suspicious ${dominantPattern} behavior`;
+    return dominantPattern.startsWith("suspicious ")
+      ? `Caution: ${dominantPattern} detected`
+      : `Caution: suspicious ${dominantPattern} behavior`;
   }
   return "Some risk signals detected";
 }
@@ -318,6 +325,7 @@ export function analyzeContent({ text = "", url = "", ocrText = "" }) {
     (patterns.linkRisk > 20 && patterns.urgency > 20 && /(?:pay now|failure to pay|avoid suspension|final notice|last warning)/.test(lowered) ? 14 : 0) +
     (patterns.impersonation > 10 && patterns.linkRisk > 20 && /\b(?:toll|dmv|student|grant|bank|recruiter|landlord|internship)\b/.test(lowered) ? 10 : 0) +
     (/\btelegram\b|\bwhatsapp\b|\bkindly\b|\bremote internship\b|\bonboarding fee\b/.test(lowered) ? 18 : 0) +
+    (/\brefundable onboarding fee\b|\blose (?:my|your) slot\b|\btonight\b/.test(lowered) ? 8 : 0) +
     (/\babroad\b|\bcourier the keys\b|\bcannot show it in person\b/.test(lowered) ? 18 : 0) +
     (/\btoll\b|\bdmv\b|\bstudent portal\b|\bgrant\b|\blandlord\b|\bmanager\b/.test(lowered) ? 8 : 0) +
     ((mergedText.match(/https?:\/\//g) || []).length ? 4 : 0);
