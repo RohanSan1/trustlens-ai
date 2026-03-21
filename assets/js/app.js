@@ -5,6 +5,7 @@ import { analyzeContent, enrichWithGroq, generateReport } from "./engine.js";
 const settingsStorageKey = "trustlens-cloud-settings";
 
 const supportedOcrTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
+const defaultDemoScenario = demoScenarios.find((scenario) => scenario.id === "job") || demoScenarios[0];
 
 const state = {
   imageFile: null,
@@ -464,7 +465,7 @@ function setupSettings() {
 function seedInitialDemo() {
   const params = new URLSearchParams(window.location.search);
   const preferredScenario =
-    demoScenarios.find((scenario) => window.location.hash.includes(scenario.id)) || demoScenarios[0];
+    demoScenarios.find((scenario) => window.location.hash.includes(scenario.id)) || defaultDemoScenario;
 
   setPresenterMode(params.get("present") === "1");
   loadScenario(preferredScenario, false);
@@ -475,7 +476,7 @@ function bindEvents() {
   elements.analyzeButton.addEventListener("click", runAnalysis);
   elements.clearButton.addEventListener("click", clearAll);
   elements.copyReply.addEventListener("click", copyReplyDraft);
-  elements.loadBestDemo?.addEventListener("click", () => loadScenario(demoScenarios[0], true));
+  elements.loadBestDemo?.addEventListener("click", () => loadScenario(defaultDemoScenario, true));
   elements.presenterMode?.addEventListener("click", togglePresenterMode);
   elements.resetPitch?.addEventListener("click", () => {
     setPresenterMode(false);
